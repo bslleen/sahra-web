@@ -5,27 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sahra</title>
   <style>
-    :root { color-scheme: dark; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #0b1026; color: #e8e6f0;
-      font: 18px/1.5 -apple-system, system-ui, sans-serif;
-    }
-    main { text-align: center; padding: 64px 80px; background: #141b38; border-radius: 24px; margin: 24px; }
-    h1 { margin: 0 0 8px; font-size: 56px; font-weight: 600; color: #f2d479; }
-    p { margin: 0; }
+    :root { color-scheme: dark; --card: #141b38; --moon: #f2d479; --soft: #9a9cb8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #0b1026; color: #e8e6f0; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: baseline; padding: 24px 32px 0; }
+    h1 { margin: 0; color: var(--moon); font-size: 32px; }
+    #today { color: var(--soft); }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 32px; padding: 24px 32px; }
+    #exams { display: flex; flex-direction: column; gap: 12px; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 2px solid transparent; transition: background .2s, border-color .2s, opacity .2s; }
+    button:disabled { cursor: default; opacity: .4; }
+    .exam { text-align: left; background: var(--card); border-radius: 18px; padding: 14px 18px; }
+    .exam.selected { border-color: var(--c); }
+    .exam.selected:disabled { opacity: 1; }
+    .exam.past { opacity: .4; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .name { font-weight: 600; color: var(--c); }
+    .days { font-size: 28px; font-weight: 600; }
+    .hours { color: var(--soft); font-size: 13px; }
+    .bar { height: 6px; border-radius: 3px; background: #252d52; margin: 8px 0 4px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--c); transition: width .5s; }
+    main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; align-self: start; position: sticky; top: 24px; min-height: 70vh; }
+    .ring { position: relative; width: min(360px, 80vw); aspect-ratio: 1; }
+    svg { width: 100%; transform: rotate(-90deg); }
+    circle { fill: none; stroke-width: 8; stroke: #1b2345; }
+    #arc { stroke: var(--moon); stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset .3s linear; }
+    .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #time { font-size: 72px; font-weight: 300; font-variant-numeric: tabular-nums; }
+    #subject { color: var(--soft); }
+    .controls { display: flex; gap: 12px; }
+    .controls button { background: var(--card); border-radius: 999px; padding: 8px 24px; }
+    .controls .on { border-color: var(--moon); }
+    #start { background: var(--moon); color: #0b1026; font-weight: 600; }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } main { order: -1; position: static; } }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Sahra</h1>
-    <p id="today"></p>
-  </main>
+  <header><h1>Sahra</h1><span id="today"></span></header>
+  <div class="layout">
+    <aside id="exams"></aside>
+    <main>
+      <div class="ring">
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle id="arc" cx="100" cy="100" r="92" pathLength="100"/></svg>
+        <div class="center"><div id="time"></div><div id="subject"></div></div>
+      </div>
+      <div class="controls" id="lengths"><button data-min="25">25 min</button><button data-min="50">50 min</button></div>
+      <div class="controls"><button id="start">Start</button><button id="pause">Pause</button><button id="stop">Stop</button></div>
+    </main>
+  </div>
   <script src="date.js"></script>
-  <script>
-    const show = () => { document.getElementById("today").textContent = formatToday(new Date()); };
-    show();
-    setInterval(show, 60000);
-  </script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
