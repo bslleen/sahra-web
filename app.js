@@ -1,7 +1,10 @@
 const { EXAMS, sortExams, progress, createTimer } = Sahra;
 const $ = (id) => document.getElementById(id);
 const timer = createTimer(() => Date.now());
-const studied = {}; // exam name -> ms
+// Reading window.localStorage can itself throw when storage is blocked.
+let storage;
+try { storage = window.localStorage; } catch { storage = { getItem: () => null, setItem() { throw new Error("blocked"); } }; }
+let sessions = Store.load(storage);
 let minutes = 25;
 let selected = sortExams(EXAMS, new Date())[0].name;
 let shownDay = "";
@@ -22,16 +25,44 @@ function buildCards() {
 }
 
 function credit(session) {
-  if (session) studied[session.exam] = (studied[session.exam] || 0) + session.ms;
+  if (!session || !(session.ms > 0)) return;
+  const record = { exam: session.exam, ms: session.ms, end: Date.now() };
+  const saved = Store.add(storage, record);
+  sessions = saved || [...sessions, record];
+  $("warning").hidden = saved !== null;
+  renderWeek();
+}
+
+function renderWeek() {
+  const week = Store.lastWeek(sessions, new Date());
+  const sum = (day) => Object.values(day.totals).reduce((a, b) => a + b, 0);
+  const top = Math.max(3600000, ...week.map(sum)); // full height is at least 1 h
+  $("week").replaceChildren(...week.map((day) => {
+    const el = document.createElement("div");
+    const column = document.createElement("div");
+    column.className = "column";
+    for (const e of EXAMS) {
+      if (!day.totals[e.name]) continue;
+      const part = document.createElement("i");
+      part.style.height = (day.totals[e.name] / top) * 100 + "%";
+      part.style.background = e.color;
+      part.title = `${e.name}: ${Math.round(day.totals[e.name] / 60000)} min`;
+      column.append(part);
+    }
+    const label = day.date.toLocaleDateString("en-GB", { weekday: "short" });
+    el.append(column, `${label} · ${(sum(day) / 3600000).toFixed(1)} h`);
+    return el;
+  }));
 }
 
 function render() {
   credit(timer.tick());
   const today = formatToday(new Date());
-  if (today !== shownDay) { shownDay = today; $("today").textContent = today; buildCards(); }
+  if (today !== shownDay) { shownDay = today; $("today").textContent = today; buildCards(); renderWeek(); }
 
   const idle = timer.status === "idle";
   const active = idle ? selected : timer.exam;
+  const studied = Store.totals(sessions);
   for (const e of EXAMS) {
     const ms = (studied[e.name] || 0) + (!idle && timer.exam === e.name ? timer.elapsed() : 0);
     const card = cards[e.name];
@@ -60,5 +91,9 @@ $("start").onclick = () => { timer.start(selected, minutes); render(); };
 $("pause").onclick = () => { timer.pause(); render(); };
 $("stop").onclick = () => { credit(timer.stop()); render(); };
 for (const b of $("lengths").children) b.onclick = () => { minutes = Number(b.dataset.min); render(); };
+// Closing or reloading the tab saves the time studied so far.
+addEventListener("pagehide", () => credit(timer.stop()));
+// Show sessions saved by another tab.
+addEventListener("storage", () => { sessions = Store.load(storage); renderWeek(); render(); });
 render();
 setInterval(render, 250);

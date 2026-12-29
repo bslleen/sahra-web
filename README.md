@@ -8,6 +8,8 @@ Started on December 28, 2026. It was first planned in [Blood](https://github.com
 
 Open `index.html` in a browser. Run the tests with `node --test`.
 
+Study sessions are saved in your browser (localStorage), so they stay on this computer and in that browser. Clearing site data erases them.
+
 ## The 3 steps
 
 1. **First window:** a dark page with the title "Sahra" and today's date.

@@ -37,6 +37,12 @@
     .controls button { background: var(--card); border-radius: 999px; padding: 8px 24px; }
     .controls .on { border-color: var(--moon); }
     #start { background: var(--moon); color: #0b1026; font-weight: 600; }
+    section { margin: 0 32px 32px; padding: 20px 24px; background: var(--card); border-radius: 18px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: var(--soft); }
+    #week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; text-align: center; font-size: 13px; color: var(--soft); }
+    .column { display: flex; flex-direction: column-reverse; width: 24px; height: 80px; margin: 0 auto 6px; border-radius: 6px; overflow: hidden; background: #1b2345; }
+    .column i { display: block; transition: height .5s; }
+    #warning { color: #e5a98c; }
     @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } main { order: -1; position: static; } }
   </style>
 </head>
@@ -53,8 +59,14 @@
       <div class="controls"><button id="start">Start</button><button id="pause">Pause</button><button id="stop">Stop</button></div>
     </main>
   </div>
+  <section>
+    <h2>Last 7 days</h2>
+    <div id="week"></div>
+    <p id="warning" hidden>Could not save: this browser is blocking storage.</p>
+  </section>
   <script src="date.js"></script>
   <script src="logic.js"></script>
+  <script src="store.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
